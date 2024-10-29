@@ -5,12 +5,13 @@ import os
 
 path = r"C:\Users\admin\Documents\Moje\Praca licencjacka\Python\Aplikacja_Gutenberg_Gait\GutenbergGaitData\PRO"
 os.chdir(path)
-
+print(os.listdir())
 # Anterior-Posterior GRF
 ap_pro_left = pd.read_csv("GRF_F_AP_PRO_left.csv")
 ap_pro_right = pd.read_csv("GRF_F_AP_PRO_right.csv")
 single_record_ap_left = ap_pro_left.iloc[1, 4:]
 single_record_ap_right = ap_pro_right.iloc[1, 4:]
+
 
 plt.plot(single_record_ap_right.index, single_record_ap_right, color='blue')
 plt.plot(single_record_ap_left.index, single_record_ap_left, color='red')
@@ -61,3 +62,4 @@ single_record_cop_ml_pro_right = cop_ml_pro_right.iloc[1, 4:]
 plt.plot(single_record_cop_ml_pro_right.index, single_record_cop_ml_pro_right, color='blue')
 plt.plot(single_record_cop_ml_pro_left.index, single_record_cop_ml_pro_left, color='red')
 plt.show()
+
