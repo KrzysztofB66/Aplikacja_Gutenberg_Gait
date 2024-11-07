@@ -89,12 +89,12 @@ def plot_measurements(selected_data):
     Plots five subplots for each measurement type using specific session and trial data.
     """
     fig, axs = plt.subplots(5, 1, figsize=(10, 20), sharex=True)
-    fig.suptitle(f"Measurements for Participant ")
+    fig.suptitle("Measurements for Participant")
 
     # Define measurement types and corresponding columns in selected_data
     measurements = [
-        ("Anterior-Posterior COP", 'GEF_F_AP_PRO_left', 'GRF_F_AP_PRO_right'),
-        ("Medio-Lateral COP", 'GRF_F_ML_PRO_left', 'GRF_F_ML_PRO_right'),
+        ("Anterior-Posterior COP", 'GRF_COP_AP_PRO_left', 'GRF_COP_AP_PRO_right'),
+        ("Medio-Lateral COP", 'GRF_COP_ML_PRO_left', 'GRF_COP_ML_PRO_right'),
         ("Anterior-Posterior Force", 'GRF_F_AP_PRO_left', 'GRF_F_AP_PRO_right'),
         ("Medio-Lateral Force", 'GRF_F_ML_PRO_left', 'GRF_F_ML_PRO_right'),
         ("Vertical Force", 'GRF_F_V_PRO_left', 'GRF_F_V_PRO_right')
@@ -102,19 +102,23 @@ def plot_measurements(selected_data):
 
     # Plot each measurement type in a separate subplot
     for i, (title, left_col, right_col) in enumerate(measurements):
-        left_data = selected_data.get(left_col)
-        right_data = selected_data.get(right_col)
+        left_data = selected_data.get(left_col).iloc[0, 4:]
+        right_data = selected_data.get(right_col).iloc[0, 4:]
 
         if left_data is not None:
-            axs[i].plot(left_data.index, left_data.values, color='red', label="Left")
+            axs[i].plot(range(len(left_data)), left_data.values, color='red', label="Left")
         if right_data is not None:
-            axs[i].plot(right_data.index, right_data.values, color='blue', label="Right")
+            axs[i].plot(range(len(right_data)), right_data.values, color='blue', label="Right")
 
         axs[i].set_title(title)
-        axs[i].set_ylabel("GRF [N]")
+        if 'COP' in title:
+            axs[i].set_ylabel("COP (m)")
+        else:
+            axs[i].set_ylabel("BW (%)")
         axs[i].legend(loc="upper right")
+        axs[i].grid(True)
 
-    axs[-1].set_xlabel("Sample Index")
+    axs[-1].set_xlabel("Stance (%)")
     plt.tight_layout(rect=[0, 0.03, 1, 0.95])
     plt.show()
 

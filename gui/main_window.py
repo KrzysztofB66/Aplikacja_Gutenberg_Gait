@@ -7,7 +7,7 @@ class MeasurementApp(QMainWindow):
     def __init__(self, data_folder):
         super().__init__()
         self.data_folder = data_folder
-        self.setWindowTitle("Gait Data Viewer")
+        self.setWindowTitle("GaitDataViewer")
 
         # Main layout
         main_layout = QHBoxLayout()
@@ -33,11 +33,11 @@ class MeasurementApp(QMainWindow):
         left_widget.setLayout(left_layout)
 
         # Right side for the plot canvas
-        self.plot_widget = PlotCanvas()
+        #self.plot_widget = PlotCanvas()
 
         # Add both left widget and plot widget to main layout
         main_layout.addWidget(left_widget)
-        main_layout.addWidget(self.plot_widget)
+        #main_layout.addWidget(self.plot_widget)
 
         # Main widget and set layout
         main_widget = QWidget()
@@ -100,7 +100,6 @@ class MeasurementApp(QMainWindow):
         participant_data = ParticipantMeasurementData(participant_id, self.data_folder)
         participant_data.load_measurements()
         selected_data = participant_data.get_data(session=session_id, trial=trial_id)
-        #print(selected_data.get('GRF_F_V_PRO_left').iloc[0, 4:])
         plot_measurements(selected_data)
 
 
