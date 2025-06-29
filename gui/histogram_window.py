@@ -2,6 +2,7 @@ from PyQt5.QtWidgets import QMainWindow, QVBoxLayout, QCheckBox, QTabWidget, QWi
     QFormLayout, QPushButton, QToolBar, QAction, QMessageBox, QFileDialog
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from gui.notepad import Notepad
+from data_processing.convert import convert
 import matplotlib.pyplot as plt
 import pandas as pd
 import os
@@ -11,11 +12,16 @@ class HistogramWindow(QMainWindow):
     def __init__(self, data_folder):
         super().__init__()
         self.data_folder = data_folder
+        self.df = pd.read_csv(os.path.join(self.data_folder, "GRF_metadata.csv"))
         self.setWindowTitle("Histograms for Entire Dataset")
         self.resize(1500, 800)
 
         self.toolbar = QToolBar("Toolbar")
         self.addToolBar(self.toolbar)
+
+        open_main_window_action = QAction("Select measurment", self)
+        open_main_window_action.triggered.connect(self.open_main_window)
+        self.toolbar.addAction(open_main_window_action)
 
         self.save_action = QAction("Save", self)
         self.save_action.triggered.connect(self.save)
@@ -25,6 +31,9 @@ class HistogramWindow(QMainWindow):
         self.notepad_action.triggered.connect(self.open_notepad)
         self.toolbar.addAction(self.notepad_action)
 
+        self.convert_action = QAction("Convert", self)
+        self.convert_action.triggered.connect(self.convert_data)
+        self.toolbar.addAction(self.convert_action)
 
         main_layout = QHBoxLayout()
 
@@ -163,7 +172,7 @@ class HistogramWindow(QMainWindow):
             self.plot_stance_duration(foot="right")
 
     def plot_age_distribution(self, sex="both_sexes"):
-        df = pd.read_csv(os.path.join(self.data_folder, "GRF_metadata.csv"))
+        df = self.df
 
         if sex == "female":
             df = df[df['SEX'] == 0]
@@ -181,12 +190,12 @@ class HistogramWindow(QMainWindow):
         self.add_histogram_to_tab(fig, f"Age Distribution ({sex.capitalize()})")
 
     def plot_walking_speed(self, sex="both_sexes"):
-        # Load the GRF_metadata and GRF_walking_speed files
-        metadata_df = pd.read_csv(os.path.join(self.data_folder, "GRF_metadata.csv"))
+
+        df = self.df
         walking_speed_df = pd.read_csv(os.path.join(self.data_folder, "GRF_walking_speed.csv"))
 
         # Merge the walking speed data with the metadata to get participant sex info
-        merged_df = pd.merge(walking_speed_df, metadata_df[['SUBJECT_ID', 'SEX']], on='SUBJECT_ID', how='left')
+        merged_df = pd.merge(walking_speed_df, df[['SUBJECT_ID', 'SEX']], on='SUBJECT_ID', how='left')
 
         # Filter by sex if required
         if sex == "female":
@@ -211,7 +220,7 @@ class HistogramWindow(QMainWindow):
         self.add_histogram_to_tab(fig, f"Average walking speed ({sex.capitalize()})")
 
     def plot_mass_distribution(self, sex="both_sexes"):
-        df = pd.read_csv(os.path.join(self.data_folder, "GRF_metadata.csv"))
+        df = self.df
         if sex == "female":
             df = df[df['SEX'] == 0]
         elif sex == "male":
@@ -228,7 +237,7 @@ class HistogramWindow(QMainWindow):
         self.add_histogram_to_tab(fig, f"Mass Distribution ({sex.capitalize()})")
 
     def plot_height_distribution(self, sex="both_sexes"):
-        df = pd.read_csv(os.path.join(self.data_folder, "GRF_metadata.csv"))
+        df = self.df
         if sex == "female":
             df = df[df['SEX'] == 0]
         elif sex == "male":
@@ -361,6 +370,11 @@ class HistogramWindow(QMainWindow):
         tab_widget.setLayout(tab_layout)
         self.tab_widget.addTab(tab_widget, tab_title)
 
+    def open_main_window(self):
+        from gui.main_window import MeasurementApp
+        self.main_window = MeasurementApp(self.data_folder)
+        self.main_window.show()
+
     def save(self):
         """Save the currently active tab's plot directly."""
         current_tab_index = self.tab_widget.currentIndex()
@@ -389,5 +403,17 @@ class HistogramWindow(QMainWindow):
         """
         Open the Notepad widget when the Notepad button is clicked.
         """
-        self.notepad_window = Notepad("Entire Dataset")
-        self.notepad_window.show()
+        notepad = Notepad("Entire Dataset")
+        notepad.show()
+
+        if not hasattr(self, 'notepads'):
+            self.notepads = []
+        self.notepads.append(notepad)
+
+    def convert_data(self):
+        output_folder = QFileDialog.getExistingDirectory(self, "Select Output Folder")
+        try:
+            convert(self.data_folder, output_folder)
+            QMessageBox.information(self, "Convert", "Data conversion completed successfully.")
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"An error occurred during conversion:\n{e}")

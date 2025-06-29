@@ -1,6 +1,5 @@
 import pandas as pd
 import os
-import matplotlib.pyplot as plt
 
 
 class ParticipantMeasurementData:
@@ -30,7 +29,7 @@ class ParticipantMeasurementData:
 
     def load_measurements(self):
         """
-        Loads measurement data from CSV to separate DataFrame for participant.
+        Loads measurement data from CSV a separate DataFrame for participant.
         """
         for file_name in self.measurement_files:
             file_path = os.path.join(self.data_folder, file_name)
@@ -68,7 +67,7 @@ class ParticipantMeasurementData:
         # For all measurement types, apply filtering to each DataFrame if session_id or trial_id is provided
         filtered_data = {}
         for file_name, df in self.data.items():
-            if 'GRF_metadata' not in file_name:  # Skip trial filtering for GRF_metadata
+            if 'GRF_metadata' not in file_name:
                 if session is not None:
                     df = df[df['SESSION_ID'] == session]
                 if trial is not None:
@@ -80,54 +79,4 @@ class ParticipantMeasurementData:
             filtered_data[file_name] = df
 
         return filtered_data
-
-    def load_metadata(data_folder):
-        # Load metadata file
-        metadata_file = os.path.join(data_folder, 'GRF_F_V_PRO_left.csv')
-        if not os.path.exists(metadata_file):
-            raise FileNotFoundError(f"{metadata_file} does not exist.")
-
-        # Read metadata into a DataFrame
-        metadata_df = pd.read_csv(metadata_file)
-        return metadata_df
-
-
-def plot_measurements(selected_data):
-    """
-    Plots five subplots for each measurement type based specific session and trial data.
-    """
-    fig, axs = plt.subplots(5, 1, figsize=(10, 20), sharex=True)
-    fig.suptitle("Measurements for Participant")
-
-    measurements = [
-        ("Anterior-Posterior COP", 'GRF_COP_AP_PRO_left', 'GRF_COP_AP_PRO_right'),
-        ("Medio-Lateral COP", 'GRF_COP_ML_PRO_left', 'GRF_COP_ML_PRO_right'),
-        ("Anterior-Posterior Force", 'GRF_F_AP_PRO_left', 'GRF_F_AP_PRO_right'),
-        ("Medio-Lateral Force", 'GRF_F_ML_PRO_left', 'GRF_F_ML_PRO_right'),
-        ("Vertical Force", 'GRF_F_V_PRO_left', 'GRF_F_V_PRO_right')
-    ]
-
-    # Plot each measurement type in a separate subplot
-    for i, (title, left_col, right_col) in enumerate(measurements):
-        left_data = selected_data.get(left_col).iloc[0, 4:]
-        right_data = selected_data.get(right_col).iloc[0, 4:]
-
-        if left_data is not None:
-            axs[i].plot(range(len(left_data)), left_data.values, color='red', label="Left")
-        if right_data is not None:
-            axs[i].plot(range(len(right_data)), right_data.values, color='blue', label="Right")
-
-        axs[i].set_title(title)
-        if 'COP' in title:
-            axs[i].set_ylabel("COP (m)")
-        else:
-            axs[i].set_ylabel("BW (%)")
-        axs[i].legend(loc="upper right")
-        axs[i].grid(True)
-
-    axs[-1].set_xlabel("Stance (%)")
-    plt.tight_layout(rect=[0, 0.03, 1, 0.95])
-    plt.show()
-
-
 

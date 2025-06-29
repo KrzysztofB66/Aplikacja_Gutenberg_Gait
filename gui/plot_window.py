@@ -237,5 +237,9 @@ class PlotWindow(QMainWindow):
         Open the Notepad widget with the current measurement information.
         """
         measurement_info = f"Participant {self.participant_id}, Session {self.session_id}, Trial {self.trial_id}"
-        self.notepad = Notepad(measurement_info)
-        self.notepad.show()
+        notepad = Notepad(measurement_info)
+        notepad.show()
+
+        if not hasattr(self, 'notepads'):
+            self.notepads = []
+        self.notepads.append(notepad)
