@@ -205,7 +205,10 @@ class PlotWindow(QMainWindow):
         if "COP" in label:
             y_label = "COP (m)"
         else:
-            y_label = "Body Weight - Normalized (%)"
+            if "PRO" in label:
+                y_label = "Body Weight - Normalized (%)"
+            else:
+                y_label = "Newton (N)"
 
         ax.set_title(label)
         ax.set_xlabel("Stance (%)")
